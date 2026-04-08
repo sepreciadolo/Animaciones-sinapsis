@@ -1,0 +1,273 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sinapsis nanomolecular 3D</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root{
+      --navy-0:rgba(5,12,31,0.96);
+      --navy-1:rgba(10,22,55,0.95);
+      --navy-2:rgba(17,32,74,0.92);
+      --navy-3:rgba(30,49,98,0.54);
+      --line:rgba(98,128,201,0.34);
+      --line-soft:rgba(98,128,201,0.16);
+      --text:#dbe8ff;
+      --muted:#89a2cf;
+      --cyan:#42f0d1;
+      --cyan-soft:rgba(66,240,209,0.18);
+      --pink:#ff5b95;
+      --pink-soft:rgba(255,91,149,0.16);
+      --panel-shadow:0 30px 60px rgba(0,0,0,0.28);
+      --chip-bg:rgba(255,255,255,0.06);
+      --chip-border:rgba(127,150,205,0.22);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"Aptos","Segoe UI",sans-serif;background:#0b1736;color:var(--text)}
+    #app,#canvas-wrap{position:absolute;inset:0}
+    canvas{display:block;width:100%;height:100%}
+    .sidebar{position:absolute;left:0;top:0;bottom:0;width:min(356px,calc(100vw - 24px));background:linear-gradient(180deg,var(--navy-0),var(--navy-1));border-right:1px solid var(--line);box-shadow:var(--panel-shadow);display:flex;flex-direction:column;z-index:10;transition:width .24s ease,transform .24s ease}
+    .sidebar.collapsed{width:78px}
+    .sidebar.collapsed .detail,.sidebar.collapsed .footer,.sidebar.collapsed .brand-copy,.sidebar.collapsed .status-card{display:none}
+    .sidebar.collapsed .compact-stack{display:flex}
+    .panel-head{position:sticky;top:0;z-index:3;padding:18px 16px 14px;background:linear-gradient(180deg,rgba(5,12,31,0.98),rgba(8,16,40,0.94) 84%,rgba(8,16,40,0.72));backdrop-filter:blur(14px);border-bottom:1px solid rgba(112,138,196,0.16)}
+    .brand{display:flex;align-items:flex-start;gap:12px}
+    .logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#3ee7cf,#2d87ff);box-shadow:0 0 20px rgba(61,186,255,0.28);display:grid;place-items:center;color:#06142d;font-weight:800}
+    .eyebrow{margin:0 0 2px;font-size:.78rem;letter-spacing:.1em;color:#6f89b8;text-transform:uppercase}
+    h1{margin:0;font-size:1.08rem;line-height:1.15;color:#62f0d6}
+    .subtitle{margin:4px 0 0;font-size:.92rem;line-height:1.35;color:var(--muted)}
+    .status-card{margin-top:14px;padding:14px;border:1px solid rgba(101,131,206,0.22);border-radius:18px;background:linear-gradient(180deg,rgba(21,38,81,0.72),rgba(18,30,64,0.68));box-shadow:inset 0 1px 0 rgba(255,255,255,0.04)}
+    .status-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    .status-kicker{margin:0 0 4px;font-size:.74rem;letter-spacing:.16em;color:#7da4df;text-transform:uppercase}
+    .status-title{margin:0;font-size:1.04rem;line-height:1.15;color:#f4fbff}
+    .status-copy{margin:6px 0 0;font-size:.9rem;line-height:1.38;color:#9ab5e4}
+    .status-badge{padding:7px 10px;border-radius:999px;background:rgba(66,240,209,0.14);border:1px solid rgba(66,240,209,0.32);color:#72f3dc;font-size:.76rem;font-weight:800;white-space:nowrap}
+    .status-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .status-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;background:var(--chip-bg);border:1px solid var(--chip-border);font-size:.78rem;color:#cddcff}
+    .detail{overflow:auto;padding:8px 0 20px}
+    .detail::-webkit-scrollbar{width:10px}
+    .detail::-webkit-scrollbar-thumb{background:rgba(121,145,201,0.24);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+    .section{margin:0 12px 12px;padding:14px 14px 12px;border:1px solid var(--line-soft);border-radius:18px;background:linear-gradient(180deg,rgba(19,31,67,0.66),rgba(15,26,58,0.5))}
+    .section.hidden{display:none}
+    .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .section-title{margin:0 0 4px;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:#6f89b8}
+    .section-copy{margin:0;font-size:.88rem;line-height:1.35;color:#8da7d4}
+    .section-meta{font-size:.76rem;color:#6f89b8;background:rgba(255,255,255,0.04);border:1px solid rgba(111,137,184,0.22);padding:5px 8px;border-radius:999px;white-space:nowrap}
+    .phase-grid,.view-grid,.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .scene-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+    .scene-grid .slider-box{grid-column:1 / -1}
+    .phase-grid .wide,.view-grid .wide{grid-column:1 / -1}
+    .tool-grid .wide{grid-column:1 / -1}
+    .phase-stack,.layer-stack{display:grid;gap:12px}
+    .phase-group,.layer-group{display:grid;gap:8px}
+    .phase-group-title,.layer-group-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .phase-group-label,.layer-group-label{font-size:.77rem;letter-spacing:.14em;text-transform:uppercase;color:#7b98ca}
+    .phase-group-line,.layer-group-line{flex:1;height:1px;background:linear-gradient(90deg,rgba(116,139,194,0.32),transparent)}
+    .phase-group-grid,.layer-group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    button{appearance:none;border:1px solid transparent;background:rgba(255,255,255,0.04);color:#d9e6ff;border-radius:12px;padding:10px 12px;font:inherit;font-weight:700;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease,box-shadow .16s ease}
+    button:hover{transform:translateY(-1px)}
+    button:disabled{opacity:.42;cursor:default;transform:none}
+    button.mode,button.phase{border-color:rgba(114,138,196,0.3);background:linear-gradient(180deg,rgba(56,74,126,0.28),rgba(42,58,104,0.28))}
+    button.mode.active,button.phase.active{border-color:#35e9cf;background:linear-gradient(180deg,rgba(46,165,145,0.22),rgba(34,114,100,0.16));color:#62f0d6;box-shadow:0 0 0 1px rgba(53,233,207,0.12) inset}
+    button.phase{display:grid;gap:3px;justify-items:start;min-height:56px}
+    .phase-label{display:block}
+    .phase-note{display:block;font-size:.73rem;font-weight:600;color:#9cb3db}
+    button.phase.active .phase-note{color:#bffaf0}
+    button.reset{border-color:#35e9cf;background:rgba(53,233,207,0.08);color:#62f0d6}
+    button.impulse{border-color:#ff5b95;background:var(--pink-soft);color:#ff6e9f}
+    button.tool{border-color:rgba(114,138,196,0.34);background:rgba(36,52,99,0.32)}
+    button.tool.active{border-color:#35e9cf;background:rgba(53,233,207,0.08);color:#62f0d6}
+    .slider-group{display:grid;gap:12px}
+    .slider-box{display:grid;gap:8px}
+    .slider-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .slider-label{color:#98b0da;font-size:.95rem}
+    .slider-value{font-weight:700;color:#dbe8ff}
+    input[type="range"]{width:100%;accent-color:#42f0d1;background:transparent}
+    .layer-grid{display:grid;gap:12px}
+    .layer-toggle{display:flex;align-items:center;gap:8px;justify-content:flex-start;padding:9px 10px;border-radius:10px;border:1px solid rgba(111,137,184,0.36);background:rgba(54,71,119,0.22);color:#cfdcff}
+    .layer-toggle.active{border-color:#6f89b8;background:rgba(82,103,156,0.3)}
+    .layer-dot,.swatch{width:10px;height:10px;border-radius:999px;flex:0 0 auto}
+    .reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+    .legend-item{display:flex;align-items:center;gap:8px;font-size:.92rem;color:#8fa9d4}
+    .footer{padding:14px 16px;border-top:1px solid var(--line-soft);color:#7893c2;font-size:.84rem;line-height:1.45}
+    .footer-help{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:10px}
+    .footer-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:999px;background:rgba(255,255,255,0.05);border:1px solid rgba(111,137,184,0.2);color:#9ab0d9;font-size:.75rem}
+    .key{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:6px;background:rgba(255,255,255,0.08);color:#e4efff;font-weight:800;font-size:.72rem}
+    .compact-stack{display:none;flex-direction:column;gap:10px;padding:18px 14px}
+    .compact-pill{width:100%;aspect-ratio:1;border-radius:14px;border:1px solid rgba(111,137,184,0.3);background:rgba(255,255,255,0.06);display:grid;place-items:center;color:#90a7d2;font-weight:800}
+    .toggle{position:absolute;left:min(356px,calc(100vw - 24px));top:18px;z-index:11;border-radius:999px;padding:10px 14px;background:rgba(10,18,42,0.9);border:1px solid rgba(111,137,184,0.32);color:#dbe8ff}
+    .toggle.compact{left:78px}
+    .error{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:12;padding:10px 14px;border-radius:999px;background:#3a1321;color:#ffd8e4;border:1px solid rgba(255,91,149,0.3);display:none}
+    @media (max-width:760px){
+      .sidebar{width:min(328px,calc(100vw - 16px))}
+      .toggle{left:min(328px,calc(100vw - 16px))}
+      .phase-group-grid,.layer-group-grid,.view-grid,.tool-grid{grid-template-columns:1fr}
+      .reference-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="canvas-wrap"></div>
+    <div id="error" class="error"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="panel-head">
+        <div class="brand">
+          <div class="logo">S</div>
+          <div class="brand-copy">
+            <p class="eyebrow">Sinapsis 3D</p>
+            <h1>Nanocolumna Sinaptica</h1>
+            <p class="subtitle">Visualizacion 3D interactiva</p>
+          </div>
+        </div>
+        <div class="status-card">
+          <div class="status-head">
+            <div>
+              <p id="status-group" class="status-kicker">Base sinaptica</p>
+              <h2 id="status-phase" class="status-title">Nanocolumna</h2>
+              <p id="status-copy" class="status-copy">Comparacion entre corte coronal y moleculas completas.</p>
+            </div>
+            <div id="status-badge" class="status-badge">Activa</div>
+          </div>
+          <div class="status-chips">
+            <span id="status-view" class="status-chip">Vista: Completa</span>
+            <span id="status-model" class="status-chip">Modelo: Vesicula esquema</span>
+            <span id="status-layers" class="status-chip">Capas: 0 / 0</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail">
+        <section id="phase-section" class="section">
+          <div class="section-head">
+            <div>
+              <p class="section-title">Fases</p>
+              <p class="section-copy">Recorrido desde la nanocolumna hasta plasticidad y arquitectura sinaptica.</p>
+            </div>
+            <span class="section-meta">Navegacion</span>
+          </div>
+          <div id="phase-grid" class="phase-stack"></div>
+        </section>
+        <section id="view-section" class="section">
+          <div class="section-head">
+            <div>
+              <p class="section-title">Exploracion</p>
+              <p class="section-copy">Alterna entre completa, coronal y comparativa; reinicia o lanza la secuencia activa.</p>
+            </div>
+            <span class="section-meta">Camara</span>
+          </div>
+          <div class="view-grid">
+            <button id="btn-full" class="mode active">Completa</button>
+            <button id="btn-cut" class="mode">Corte coronal</button>
+            <button id="btn-both" class="mode">Ambas</button>
+            <button id="btn-reset" class="reset">Reiniciar</button>
+            <button id="btn-fire" class="impulse wide">Impulso</button>
+          </div>
+        </section>
+        <section id="model-section" class="section">
+          <div class="section-head">
+            <div>
+              <p class="section-title">Modelos</p>
+              <p class="section-copy">Escoge la lectura de vesicula y decide si quieres ver las etiquetas.</p>
+            </div>
+            <span class="section-meta">Vesicula</span>
+          </div>
+          <div class="tool-grid">
+            <button id="btn-vesicle-schematic" class="tool active">Vesicula esquema</button>
+            <button id="btn-vesicle-molecular" class="tool">Vesicula densa</button>
+            <button id="btn-toggle-labels" class="tool wide">Ocultar etiquetas</button>
+          </div>
+        </section>
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <p class="section-title">Escena</p>
+              <p class="section-copy">Ajusta iluminacion, velocidad y escala visual sin perder el encuadre actual.</p>
+            </div>
+            <span class="section-meta">Ambiente</span>
+          </div>
+          <div class="slider-group">
+            <div class="slider-box">
+              <div class="slider-row">
+                <span class="slider-label">Exposicion</span>
+                <span id="light-value" class="slider-value">0.46</span>
+              </div>
+              <input id="light-slider" type="range" min="0.12" max="1.20" step="0.01" value="0.46" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-row">
+                <span class="slider-label">Ambiente</span>
+                <span id="ambient-value" class="slider-value">0.55</span>
+              </div>
+              <input id="ambient-slider" type="range" min="0.05" max="1.20" step="0.01" value="0.55" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-row">
+                <span class="slider-label">Vel. animacion</span>
+                <span id="speed-value" class="slider-value">1.00</span>
+              </div>
+              <input id="speed-slider" type="range" min="0.20" max="2.40" step="0.05" value="1.00" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-row">
+                <span class="slider-label">Tamano etiquetas</span>
+                <span id="label-value" class="slider-value">1.00</span>
+              </div>
+              <input id="label-slider" type="range" min="0.70" max="1.60" step="0.05" value="1.00" />
+            </div>
+          </div>
+        </section>
+        <section id="layer-section" class="section">
+          <div class="section-head">
+            <div>
+              <p class="section-title">Capas visibles</p>
+              <p class="section-copy">Apaga familias completas o trabaja por molecula sin perder el estado de la fase.</p>
+            </div>
+            <span id="layers-meta" class="section-meta">0 visibles</span>
+          </div>
+          <div class="tool-grid" style="margin-bottom:10px">
+            <button id="btn-toggle-all-layers" class="tool wide">Apagar todas</button>
+          </div>
+          <div id="layer-grid" class="layer-grid"></div>
+        </section>
+        <section id="reference-section" class="section">
+          <div class="section-head">
+            <div>
+              <p class="section-title">Referencia cromatica</p>
+              <p class="section-copy">Mapa rapido de colores para mantener continuidad visual entre fases.</p>
+            </div>
+            <span class="section-meta">Guia</span>
+          </div>
+          <div id="legend" class="reference-grid"></div>
+        </section>
+      </div>
+      <div class="footer">
+        Arrastrar: orbitar. Shift + arrastrar: mover. Rueda: zoom.
+        <div class="footer-help">
+          <span class="footer-chip"><span class="key">1</span> Completa</span>
+          <span class="footer-chip"><span class="key">2</span> Coronal</span>
+          <span class="footer-chip"><span class="key">3</span> Ambas</span>
+          <span class="footer-chip"><span class="key">L</span> Etiquetas</span>
+          <span class="footer-chip"><span class="key">R</span> Reiniciar</span>
+          <span class="footer-chip"><span class="key">Esp</span> Animar</span>
+        </div>
+      </div>
+      <div class="compact-stack">
+        <div class="compact-pill">3D</div>
+        <div class="compact-pill">NAV</div>
+        <div class="compact-pill">FX</div>
+      </div>
+    </aside>
+    <button id="sidebar-toggle" class="toggle" aria-expanded="true">Ocultar</button>
+  </div>
+  <script src="./vendor/three.min.js"></script>
+  <script type="module">
+    import('./sinapsis-modules/main.js').catch((error) => {
+      const banner = document.getElementById('error');
+      banner.style.display = 'block';
+      banner.textContent = error?.message || 'No se pudo cargar la aplicacion.';
+      console.error(error);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "version": "ipc-test-v1",
+  "generatedAt": "2026-04-08T05:07:57.807Z",
+  "composition": {
+    "phaseKey": "nanocolumn",
+    "viewMode": "full",
+    "layerVisibility": {
+      "ampar": true,
+      "nmdar": true,
+      "neurexin": false
+    }
+  }
+}

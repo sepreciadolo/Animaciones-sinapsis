@@ -1,0 +1,133 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "sinapsis-composition-v2",
+  "title": "Sinapsis Composition v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "phaseKey",
+    "viewMode",
+    "vesicleModel",
+    "layerVisibility",
+    "layerOffsets",
+    "objectOffsets",
+    "objectRotations",
+    "metadata"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "sinapsis-composition-v2"
+    },
+    "version": {
+      "type": "integer",
+      "const": 2
+    },
+    "phaseKey": {
+      "type": "string",
+      "minLength": 1
+    },
+    "viewMode": {
+      "type": "string",
+      "enum": ["full", "cut", "both"]
+    },
+    "vesicleModel": {
+      "type": "string",
+      "enum": ["schematic", "molecular"]
+    },
+    "layerVisibility": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "layerOffsets": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/vec3Offset"
+      }
+    },
+    "objectOffsets": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/vec3Offset"
+      }
+    },
+    "objectRotations": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/vec3Rotation"
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["source", "createdAt", "updatedAt"],
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "createdAt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "updatedAt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "migratedFromVersion": {
+          "type": "integer"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "vec3Offset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "z"],
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": -28,
+          "maximum": 28
+        },
+        "y": {
+          "type": "number",
+          "minimum": -28,
+          "maximum": 28
+        },
+        "z": {
+          "type": "number",
+          "minimum": -28,
+          "maximum": 28
+        }
+      }
+    },
+    "vec3Rotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "z"],
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": -12.5663706144,
+          "maximum": 12.5663706144
+        },
+        "y": {
+          "type": "number",
+          "minimum": -12.5663706144,
+          "maximum": 12.5663706144
+        },
+        "z": {
+          "type": "number",
+          "minimum": -12.5663706144,
+          "maximum": 12.5663706144
+        }
+      }
+    }
+  }
+}

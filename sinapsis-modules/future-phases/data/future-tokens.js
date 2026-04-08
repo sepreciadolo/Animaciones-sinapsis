@@ -1,0 +1,61 @@
+﻿export const FUTURE_PHASE_COLORS = {
+  membraneRim: 0xd9dfe7,
+  membraneCore: 0x6f7d8a,
+  clathrin: 0x0f86cf,
+  synaptotagmin1: 0x63b7ea,
+  syntaxin1: 0x6c7688,
+  snap25: 0x198bdb,
+  synaptobrevin: 0x2f66d7,
+  munc18_1: 0x3c86c2,
+  calciumIon: 0xf2cf1a,
+  fusionPore: 0xf47a32,
+  synapsin: 0x67cb77,
+  llpsDroplet: 0xc9a4ee,
+  endocyticProtein: 0x9d63f4,
+  cbln1: 0x5d9b5f,
+  glud1: 0xa26d3a,
+  tarp: 0xff9151,
+  homer: 0x7f4cbf,
+  camkii: 0x58b770,
+  gephyrin: 0xe58a7a,
+  gabaar: 0xf2a8bb,
+  postsAmpar: 0x8a74d9,
+  postsAmparDeep: 0x6f58c8,
+  postsNmdar: 0xb258b8,
+  postsNmdarDeep: 0x8e3f9d,
+  postsPsd95: 0x1da9ea,
+  postsGkap: 0x7d77c7,
+  postsShank: 0x7048b7,
+  nlgn2: 0xf2b4cf,
+  syngap: 0xe8db7d,
+  collybistin: 0xf0b35a,
+  dystrophin: 0xd79dd4,
+  sscam: 0xbfaeea,
+  actin: 0xb8c6d1,
+  mrna: 0xf09a49,
+  ribosome: 0x74b8ff,
+  arc: 0x5aa7e8,
+  label: 0x334c6e
+};
+
+export const FUTURE_PHASE_SCALES = {
+  membraneWidth: 5.2,
+  membraneDepth: 0.9,
+  clathrinRadius: 1.8,
+  llpsRadius: 3.8,
+  snareLength: 2.55,
+  calciumCount: 24,
+  actinSpan: 4.2,
+  spineHeadRadius: 1.75,
+  spineNeckLength: 2.6
+};
+
+export const FUTURE_PHASE_PANELS = [
+  { id: 'endocytosis', title: 'Endocytosis modes' },
+  { id: 'active-zone-cycle', title: 'Active zone overview' },
+  { id: 'active-zone-architecture', title: 'Active zone architecture' },
+  { id: 'llps-cluster', title: 'LLPS vesicle cluster' },
+  { id: 'cleft-variants', title: 'Cleft variants' },
+  { id: 'postsynaptic-mechanisms', title: 'Postsynaptic mechanisms' },
+  { id: 'postsynaptic-density', title: 'Postsynaptic density states' }
+];

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+renderer/dist/
+out/
+qa-artifacts/
+backups/quick/

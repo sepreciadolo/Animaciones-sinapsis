@@ -1,0 +1,80 @@
+{
+    "name": "sinapsis-3d-desktop",
+    "version": "1.1.0",
+    "description": "Aplicacion de escritorio para la visualizacion Sinapsis 3D.",
+    "author": "Rodri",
+    "main": "electron/main.cjs",
+    "private": true,
+    "scripts": {
+        "start": "electron .",
+        "desktop": "electron .",
+        "build:manifest": "node scripts/build-elements-manifest.cjs",
+        "dev:renderer": "vite --config renderer/vite.config.js",
+        "dev:electron": "wait-on tcp:5173 && set ELECTRON_RENDERER_URL=http://127.0.0.1:5173&& electron .",
+        "dev": "concurrently -k \"npm:dev:renderer\" \"npm:dev:electron\"",
+        "build:renderer": "vite build --config renderer/vite.config.js",
+        "qa:smoke": "set SINAPSIS_SMOKETEST=1&& electron .",
+        "qa:benchmark": "set SINAPSIS_BENCHMARK=1&& electron .",
+        "qa:ipc": "set SINAPSIS_IPC_TEST=1&& electron .",
+        "predist": "npm run build:renderer",
+        "dist:clean": "node -e \"const fs=require('fs');if(fs.existsSync('dist'))fs.rmSync('dist',{recursive:true,force:true});\"",
+        "dist": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& electron-builder --win portable",
+        "dist:portable": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& electron-builder --win portable -c.win.artifactName=Sinapsis-3D-Desktop-${version}-Portable-${arch}.${ext}",
+        "dist:installer": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& electron-builder --win nsis -c.win.artifactName=Sinapsis-3D-Desktop-${version}-Setup-${arch}.${ext}",
+        "dist:release": "npm run dist:clean && npm run dist:portable && npm run dist:installer"
+    },
+    "engines": {
+        "node": ">=20"
+    },
+    "build": {
+        "appId": "com.sinapsis.desktop",
+        "productName": "Sinapsis 3D Desktop",
+        "icon": "electron/icon.ico",
+        "copyright": "Copyright (c) 2026 Sinapsis 3D Desktop",
+        "directories": {
+            "output": "dist"
+        },
+        "files": [
+            "electron/**/*",
+            "engine/**/*",
+            "index.html",
+            "Sinapsis*.html",
+            "sinapsis-modules/**/*",
+            "vendor/**/*",
+            "renderer/dist/**/*",
+            "package.json"
+        ],
+        "win": {
+            "signAndEditExecutable": false,
+            "icon": "electron/icon.ico",
+            "target": [
+                {
+                    "target": "portable",
+                    "arch": [
+                        "x64"
+                    ]
+                }
+            ],
+            "artifactName": "Sinapsis-3D-Desktop-${version}-${arch}.${ext}"
+        },
+        "nsis": {
+            "oneClick": false,
+            "allowToChangeInstallationDirectory": true,
+            "createDesktopShortcut": "always",
+            "createStartMenuShortcut": true
+        }
+    },
+    "devDependencies": {
+        "@vitejs/plugin-react": "^5.1.0",
+        "concurrently": "^9.2.1",
+        "electron": "^41.0.4",
+        "electron-builder": "^26.8.1",
+        "png-to-ico": "^3.0.1",
+        "vite": "^7.2.0",
+        "wait-on": "^9.0.3"
+    },
+    "dependencies": {
+        "react": "^19.2.0",
+        "react-dom": "^19.2.0"
+    }
+}

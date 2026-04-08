@@ -1,0 +1,20 @@
+{
+  "measuredAt": "2026-04-08T05:07:57.878Z",
+  "environment": {
+    "mode": "electron-automated-ipc-roundtrip",
+    "appVersion": "1.1.0",
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.14.0",
+    "electron": "41.0.4"
+  },
+  "result": {
+    "targetFile": "C:\\Users\\rodri\\OneDrive\\Escritorio\\Codex\\Proyecto 1\\qa-artifacts\\ipc-roundtrip-temp.json",
+    "savePath": "C:\\Users\\rodri\\OneDrive\\Escritorio\\Codex\\Proyecto 1\\qa-artifacts\\ipc-roundtrip-temp.json",
+    "openPath": "C:\\Users\\rodri\\OneDrive\\Escritorio\\Codex\\Proyecto 1\\qa-artifacts\\ipc-roundtrip-temp.json",
+    "bytesWritten": 250,
+    "bytesRead": 251,
+    "samePayload": true,
+    "phaseKeyRead": "nanocolumn"
+  }
+}
